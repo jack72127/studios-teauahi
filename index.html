@@ -14,25 +14,44 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Studios Teauahi : disponibilités en direct et prix en 1 clic">
 <style>
-html,body{margin:0;padding:0;height:100%;background:#0e6e8c;font-family:-apple-system,Helvetica,Arial,sans-serif}
-#attente{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
-#attente h1{font-size:28px;margin:0 0 10px}
-#attente a{margin-top:22px;background:#ffd36b;color:#0b3a5c;padding:16px 28px;border-radius:40px;font-weight:bold;text-decoration:none;font-size:20px}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+html,body{margin:0;padding:0;background:#0e6e8c;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#fff}
+.box{max-width:480px;margin:0 auto;padding:40px 22px;text-align:center}
+h1{font-size:30px;margin:0 0 8px}
+p{font-size:17px;line-height:1.45}
+.btn{display:block;margin:12px auto;max-width:320px;padding:15px;border-radius:40px;font-weight:bold;text-decoration:none;font-size:18px;background:#fff;color:#0b3a5c}
+.wa{background:#25d366;color:#fff}.mp{background:#0866ff;color:#fff}
+#repli{display:none}
+.petit{font-size:14px;opacity:.85}
 </style>
 </head><body>
-<div id="attente"><h1>Studios Teauahi</h1><p>Chargement des disponibilités…</p>
-<a href="https://script.google.com/macros/s/AKfycbz2Zcfd7HhbrMW9YKL7bxXJ3s0SjuLiwtqYSMXjZxVXFN8RcrVooiW9ZXAUdI8PKiThiA/exec">👉 Ouvrir les disponibilités</a></div>
-<iframe id="cadre" title="Disponibilités des Studios Teauahi"></iframe>
+<div class="box">
+<h1>Studios Teauahi</h1>
+<p id="charge">Chargement des disponibilités…</p>
+<div id="repli">
+<p>Le calendrier n'a pas pu s'afficher. Contactez-nous directement, nous vous répondons vite :</p>
+<a class="btn wa" href="https://wa.me/68987214973">WhatsApp</a>
+<a class="btn mp" href="https://m.me/61568392694533">Messenger</a>
+<a class="btn" href="tel:+68987214973">Appeler · 87 21 49 73</a>
+<a class="btn" href="javascript:location.reload()">Réessayer</a>
+<p class="petit">Astuce : touchez « ⋯ » en haut à droite puis « Ouvrir dans le navigateur ».</p>
+</div>
+</div>
 <script>
-var URL_DISPOS = "https://script.google.com/macros/s/AKfycbz2Zcfd7HhbrMW9YKL7bxXJ3s0SjuLiwtqYSMXjZxVXFN8RcrVooiW9ZXAUdI8PKiThiA/exec";
-var ok = false;
-// La page Google envoie « teauahi-ok » quand elle s'affiche : on montre alors le cadre (sans bandeau Google).
-window.addEventListener("message", function (e) {
-  if (e.data === "teauahi-ok" && !ok) { ok = true; document.getElementById("cadre").style.visibility = "visible"; }
-});
-document.getElementById("cadre").src = URL_DISPOS;
-// Sinon (navigateur qui bloque le cadre, connexion lente…), on ouvre directement la page Google.
-setTimeout(function () { if (!ok) location.replace(URL_DISPOS); }, 7000);
+var URL_DONNEES = "https://script.google.com/macros/s/AKfycbz2Zcfd7HhbrMW9YKL7bxXJ3s0SjuLiwtqYSMXjZxVXFN8RcrVooiW9ZXAUdI8PKiThiA/exec?format=json";
+function repli() {
+  document.getElementById("charge").style.display = "none";
+  document.getElementById("repli").style.display = "block";
+}
+var fini = false;
+var minuteur = setTimeout(function () { if (!fini) { fini = true; repli(); } }, 20000);
+fetch(URL_DONNEES)
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    if (fini || !d || !d.html) throw new Error("vide");
+    fini = true; clearTimeout(minuteur);
+    var html = d.html.replace("<head>", '<head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studios Teauahi · Disponibilités</title>');
+    document.open(); document.write(html); document.close();
+  })
+  .catch(function () { if (!fini) { fini = true; clearTimeout(minuteur); repli(); } });
 </script>
 </body></html>
